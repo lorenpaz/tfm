@@ -65,7 +65,12 @@ retencion:
   # para los indicadores de 05 y las secuencias de 06. Formato: - ["AAAA-MM-DD", "AAAA-MM-DD"].
   # La ventana inicial (2026-08-25 a 2026-10-26) se cerró el 2026-11-09: de ese periodo solo
   # quedan la rejilla, los lotes, lo pendiente de 02 y las secuencias a 6 s pendientes de 06.
-  ventanas_evaluacion: []
+  # Ventana de invierno (declarada el 2026-12-20, al reanudar la captura tras el corte del
+  # 17/11): 4 semanas con 3 festivos (25/12, 1/1, 6/1), 4 fines de semana, las vacaciones
+  # escolares y una semana laboral normal (11-17/01) para comparar. Más probabilidad de lluvia
+  # que en la inicial (OE-7). ~2,6 GB/día -> ~73 GB en D: (723 GB libres).
+  ventanas_evaluacion:
+    - ["2026-12-21", "2027-01-17"]
 
 refresco:
   # utilizadas para medir el refresco
