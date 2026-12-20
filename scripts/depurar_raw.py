@@ -28,10 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from calidad import IMAGE_EXTENSIONS
 from config import PROJECT_ROOT, load_config, path
 from estado_vehiculos import continuous_sequences
-from retencion import DELETE, classify_images
+from retencion import DELETE, classify_images, undetected_fraction
 from tiempo import parse_timestamp_from_name
 
 GB = 1024 ** 3
+MAX_UNDETECTED = 0.01   # fracción de fotogramas de 02a sin detecciones de 02c que se tolera
 
 
 def list_raw_images(raw_dir):
@@ -95,7 +96,14 @@ def main():
     images = list_raw_images(path("raw"))
     frames = pd.read_parquet(frames_file, columns=["camera", "image", "timestamp", "quality_score"])
     frames["camera"] = frames["camera"].astype(str)
-    detected = keys(pd.read_parquet(detections_file, columns=["camera", "image"]))
+    detections = pd.read_parquet(detections_file, columns=["camera", "image"])
+    detections["camera"] = detections["camera"].astype(str)
+    detected = keys(detections)
+    missing = undetected_fraction(frames, detected)
+    if missing > MAX_UNDETECTED:
+        sys.exit(f"02c no está al día con 02a: {missing:.1%} de los fotogramas no tiene detecciones "
+                 f"(máximo {MAX_UNDETECTED:.0%}). Se tomarían por ilegibles y se borrarían. "
+                 "Ejecuta 02c completo antes de depurar.")
     processed_until = frames["timestamp"].max()
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 

@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from retencion import classify_images, grid_representatives, in_windows
+from retencion import classify_images, grid_representatives, in_windows, undetected_fraction
 
 T0 = datetime(2026, 10, 1, 10, 0, 0)          # UTC
 CFG = {"franja_min": 10, "dias_gracia": 7, "ventanas_evaluacion": []}
@@ -65,3 +65,10 @@ def test_recent_pending_and_window_are_kept():
     out = classify_images(imgs, frames, set(k), set(), set(), now=NOW, processed_until=NOW,
                           cfg={**CFG, "ventanas_evaluacion": [["2026-10-01", "2026-10-01"]]})
     assert out["motivo"].tolist() == ["rejilla", "ventana", "ventana", "ventana"]
+
+
+def test_undetected_fraction_flags_stale_02c():
+    frames = images(0, 60, 120, 180)
+    detected = {("21547", frames.image[0])}
+    assert undetected_fraction(frames, detected) == 0.75
+    assert undetected_fraction(frames, set(zip(frames.camera, frames.image))) == 0.0

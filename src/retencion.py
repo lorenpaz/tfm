@@ -76,6 +76,19 @@ def in_windows(local_dates, windows):
     return inside.to_numpy()
 
 
+def undetected_fraction(frames, detected):
+    """Fracción de fotogramas de 02a que no están en detections (02c).
+
+    En una ejecución completa de 02c solo faltan las ilegibles (~0,1 %). Una fracción alta
+    indica que 02c no se ha ejecutado tras 02a (o se cortó): esas imágenes se tomarían por
+    ilegibles y se borrarían.
+    """
+    if len(frames) == 0:
+        return 0.0
+    missing = sum(k not in detected for k in zip(frames["camera"], frames["image"]))
+    return missing / len(frames)
+
+
 def classify_images(images, frames, detected, lote_keys, pending_06, now, processed_until, cfg,
                     tz="Europe/Madrid"):
     """Decide qué hacer con cada imagen de raw/.
