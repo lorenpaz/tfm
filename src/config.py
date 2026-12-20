@@ -76,6 +76,19 @@ def path(key):
     return PROJECT_ROOT / load_config()["rutas"][key]
 
 
+def is_available(key):
+    """True si la carpeta de `rutas` ya existe en su ubicación real (sin crearla).
+
+    El servicio de captura la usa para escribir solo en el disco externo correcto: si el disco
+    no está conectado, o la letra D: la tiene otro disco sin `tfm-datos/raw`, devuelve False y
+    la captura se pausa, en lugar de crear raw/ en otro sitio.
+    """
+    try:
+        return path(key).is_dir()
+    except FileNotFoundError:
+        return False
+
+
 def relative(p):
     """Ruta lógica, relativa a la raíz del proyecto y en formato POSIX (la que se guarda en las fases).
 

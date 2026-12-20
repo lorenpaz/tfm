@@ -32,6 +32,7 @@ tiempo, calidad, meteo, anotacion: independientes (tiempo, meteo y anotacion sol
 |---|---|
 | `load_config()` | Lee `config.yaml` (una sola vez, con caché). |
 | `path(clave)` | Ruta absoluta de una entrada de `rutas` (p. ej. `path("raw")`). Si la clave está en `almacen_local`, devuelve su ubicación real fuera de OneDrive (`D:/tfm-datos/raw`, disco externo); si su unidad no está conectada, lanza `FileNotFoundError`. |
+| `is_available(clave)` | `True` si la carpeta ya existe en su ubicación real, sin crearla. El servicio de captura la usa para pausarse con el disco externo desconectado. |
 | `relative(p)` | Ruta lógica, relativa a la raíz del proyecto y en formato POSIX. Es la que se guarda en las fases: una imagen de `D:/tfm-datos/raw/` se guarda como `data/malaga/raw/...`. |
 | `absolute(rel)` | Inversa de `relative()`: ruta real en disco de una ruta lógica guardada en las fases. |
 | `get_secret(nombre)` | Clave privada: primero la variable de entorno y, si no existe, el fichero `.env` de la raíz (excluido de git; plantilla en `.env.example`). Se usa para `AEMET_API_KEY`. |

@@ -36,7 +36,7 @@ from urllib3.util.retry import Retry
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from catalogo import load_catalog
-from config import load_config, path, relative
+from config import is_available, load_config, path, relative
 from tiempo import FILENAME_FORMAT, LOCAL_TZ
 
 # =====================================================
@@ -46,13 +46,15 @@ from tiempo import FILENAME_FORMAT, LOCAL_TZ
 CFG = load_config()["captura"]
 
 BASE_DIR = path("datos")          # las rutas de metadatos son relativas a data/malaga
-RAW_DIR = path("raw")
 LOG_DIR = path("logs")
 METADATA_DIR = path("metadata")
 
 ISO_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 
-RAW_DIR.mkdir(parents=True, exist_ok=True)
+# raw/ está en el disco externo (almacen_local en config.yaml) y nunca se crea desde aquí: si el
+# disco no está conectado, la captura se pausa hasta que vuelva (ver wait_for_raw)
+RAW_CHECK_S = 30                  # cada cuánto se comprueba si ha vuelto el disco
+
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 METADATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -224,7 +226,8 @@ def capture_camera(camera_row, previous_last_modified):
             result["status"] = "SIN_CAMBIOS"
             return result
 
-        camera_dir = RAW_DIR / camera_id
+        # Sin parents: si el disco se ha desconectado, falla en vez de crear raw/ en otro sitio
+        camera_dir = path("raw") / camera_id
         camera_dir.mkdir(exist_ok=True)
 
         image_file = camera_dir / f"{now_utc.strftime(FILENAME_FORMAT)}.jpg"
@@ -314,10 +317,29 @@ def keep_system_awake():
         logger.warning("No se pudo bloquear la suspensión por inactividad (SetThreadExecutionState)")
 
 
+def wait_for_raw():
+    """Bloquea mientras raw/ no esté disponible (disco externo desconectado).
+
+    Devuelve los segundos de pausa (0 si el disco estaba conectado). No crea la carpeta: así
+    no se escribe en otro disco que haya recibido la misma letra de unidad.
+    """
+    if is_available("raw"):
+        return 0.0
+    logger.warning(f"raw/ no disponible ({load_config()['almacen_local']['raw']}): "
+                   "captura en pausa hasta que se conecte el disco externo")
+    start = time.time()
+    while not is_available("raw"):
+        time.sleep(RAW_CHECK_S)
+    paused_s = time.time() - start
+    logger.info(f"Disco externo conectado: captura reanudada tras {paused_s / 60:.0f} min en pausa")
+    return paused_s
+
+
 def main():
 
     logger.info("Servicio iniciado")
     keep_system_awake()
+    wait_for_raw()
 
     cameras = {row["ID"]: row for _, row in load_cameras().iterrows()}
 
@@ -329,6 +351,7 @@ def main():
     summary = {"OK": 0, "SIN_CAMBIOS": 0, "ERROR": 0}
     last_summary = time.monotonic()
     last_tick = time.time()
+    last_raw_check = time.monotonic()
 
     with ThreadPoolExecutor(max_workers=12) as pool:
 
@@ -341,6 +364,13 @@ def main():
                 logger.warning(f"Captura reanudada tras {paused_s / 60:.0f} min sin ejecutarse "
                                "(¿suspensión o hibernación del equipo?)")
             last_tick = time.time()
+
+            # 0b) Disco externo desconectado: pausa sin lanzar capturas. Las que estaban en
+            #     curso fallan al escribir y quedan como error en el log y los metadatos.
+            if time.monotonic() - last_raw_check >= RAW_CHECK_S:
+                if wait_for_raw():
+                    last_tick = time.time()     # la pausa ya está en el log: no es una suspensión
+                last_raw_check = time.monotonic()
 
             # 1) Recoger las descargas terminadas. Una descarga lenta (algunas tardan varios
             #    segundos) solo retrasa a su propia cámara, no a las demás.

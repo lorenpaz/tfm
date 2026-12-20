@@ -97,6 +97,8 @@ Situación a 26/10/2026. Este documento recoge la selección de cámaras, la pro
 
 **Incidencia (6–9/11/2026).** Al mover el proyecto de `Escritorio\MASTER-UIMP\TFM` a `Escritorio\TFM`, el `.venv` quedó dañado y la captura se detuvo del 06/11 a las 18:40 UTC al 09/11 a las 11:22 UTC. Se reinstaló el entorno (PyTorch con CUDA) y se reconfiguró NSSM. Esos días son un hueco más en la cobertura. Hubo otro corte del 9/11 a las 17:01 UTC al 10/11 a las 06:59 UTC: el portátil se quedó con batería y Windows lo suspendió y después lo hibernó. Desde entonces el servicio impide la suspensión por inactividad mientras captura.
 
+**Incidencia (17/11–20/12/2026).** El entorno `C:\Users\loren\tfm-datos\.venv` desapareció (en `tfm-datos` solo quedó `cvat-server`). Desde el 21/11 cada captura fallaba con `Could not find a suitable TLS CA certificate bundle` (faltaba `certifi`), y después el servicio se detuvo. La última captura correcta es del 17/11 a las 21:47 UTC. Se recreó el entorno el 20/12/2026 y la captura se reanudó ese día. Son 33 días sin datos. Desde entonces el servicio también se pausa solo si el disco externo no está conectado, en lugar de fallar.
+
 ## 3. Condiciones y restricciones de la captura y el guardado
 
 ### A. Continuidad y fiabilidad de la captura
