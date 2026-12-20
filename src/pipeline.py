@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from config import PROJECT_ROOT, load_config, path
+from config import absolute, load_config, path
 
 KEYS = ["camera", "image"]
 PHASES = ("frames", "weather", "detections")
@@ -77,8 +77,8 @@ def only_service_cameras(df):
 
 
 def image_path(relative_path):
-    """Ruta absoluta de una imagen guardada como ruta relativa a la raíz del proyecto."""
-    return PROJECT_ROOT / Path(relative_path)
+    """Ruta real de una imagen guardada como ruta lógica (relativa a la raíz del proyecto)."""
+    return absolute(relative_path)
 
 
 def measured_refresh_s():

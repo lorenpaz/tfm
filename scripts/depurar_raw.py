@@ -26,7 +26,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from calidad import IMAGE_EXTENSIONS
-from config import PROJECT_ROOT, load_config, path
+from config import load_config, path, relative
 from estado_vehiculos import continuous_sequences
 from retencion import DELETE, classify_images, undetected_fraction
 from tiempo import parse_timestamp_from_name
@@ -131,7 +131,7 @@ def main():
     stamp = now.strftime("%Y%m%dT%H%M%SZ")
     out = path("logs") / f"depuracion_{stamp}_{mode}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    plan_csv = plan.assign(path=[Path(p).relative_to(PROJECT_ROOT).as_posix() for p in plan["abs_path"]])
+    plan_csv = plan.assign(path=[relative(p) for p in plan["abs_path"]])
     plan_csv[["camera", "image", "timestamp", "motivo", "bytes", "path"]].to_csv(out, index=False)
     print(f"Plan de borrado: {out}")
 

@@ -12,7 +12,7 @@
 | Fichero / carpeta |Contenido |
 |---|---|
 | `cvat.ps1` | Script de gestión del servidor. |
-| `cvat-server/` | Repositorio oficial de CVAT, clonado en la etiqueta `v2.78.0`. Contiene el `docker-compose.yml` que levanta los contenedores. Lo crea `cvat.ps1 instalar`. |
+| `%USERPROFILE%\tfm-datos\cvat-server\` | Repositorio oficial de CVAT, clonado en la etiqueta `v2.78.0`. Contiene el `docker-compose.yml` que levanta los contenedores. Lo crea `cvat.ps1 instalar`. Está fuera de OneDrive, y del proyecto, para que OneDrive no lo sincronice. |
 | `.env` | Credenciales generadas al instalar: `CVAT_URL`, `CVAT_USER`, `CVAT_EMAIL` y `CVAT_PASSWORD` (aleatoria, 20 caracteres). La lee `03a_anotacion_lote_estratificado`. |
 
 ## Ejecutable Windows PowerShell

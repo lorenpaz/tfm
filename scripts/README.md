@@ -47,7 +47,7 @@ Para cambiar la ruta o el intérprete del servicio hacen falta permisos de admin
 - **El equipo no se suspende por inactividad mientras el servicio está en marcha** (`SetThreadExecutionState`), tampoco con batería. Con batería, Windows suspendía el portátil a los 15 minutos sin uso y después lo hibernaba: el 9/11/2026 la captura se cortó 14 horas. No evita la suspensión al cerrar la tapa, la manual ni la de batería crítica.
 - **Aviso de huecos.** Si entre dos vueltas del bucle pasan más de 2 minutos de reloj real, se registra un `WARNING` ("Captura reanudada tras N min sin ejecutarse"), para que los cortes queden en el log.
 
-Las imágenes se escriben en `data/malaga/raw/`, que es un *junction* a `C:\Users\loren\tfm-datos\raw`, fuera de OneDrive (ver [`data/malaga/README.md`](../data/malaga/README.md)). El servicio no necesita ningún cambio para usarlo.
+Las imágenes se escriben en `path("raw")`. Por `almacen_local` en `config.yaml`, esa ruta es `D:\tfm-datos\raw` (disco externo USB, desde el 26/11/2026), fuera de OneDrive. Si el disco no está conectado, `path("raw")` lanza un error en lugar de trabajar sobre una carpeta vacía. En los metadatos se guarda la ruta lógica (`raw/<cámara>/<UTC>.jpg`, relativa a `data/malaga`).
 
 Los cambios de `config.yaml` → `captura` y de este script solo se aplican tras reiniciar el servicio (`Restart-Service CamarasMalaga` en una consola de administrador).
 

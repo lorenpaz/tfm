@@ -44,15 +44,62 @@ def load_config():
     return yaml.safe_load(CONFIG_FILE.read_text(encoding="utf-8"))
 
 
+def _local_storage():
+    """[(clave, ruta lógica, ruta real)] de las carpetas de `almacen_local` (fuera de OneDrive)."""
+    cfg = load_config()
+    return [(key, Path(cfg["rutas"][key]), Path(os.path.abspath(os.path.expanduser(real))))
+            for key, real in (cfg.get("almacen_local") or {}).items()]
+
+
+def _check_available(key, real):
+    """Error claro si la unidad de una carpeta de `almacen_local` no está conectada (disco externo).
+
+    Sin esta comprobación, un disco desconectado se vería como una carpeta vacía: 02a guardaría
+    una fase frames vacía y la captura fallaría cámara a cámara.
+    """
+    if not Path(real.anchor).exists():
+        raise FileNotFoundError(
+            f"almacen_local.{key} apunta a {real}, pero la unidad {real.anchor} no está disponible. "
+            "Conecta el disco o cambia almacen_local en config.yaml.")
+    return real
+
+
 def path(key):
-    """Ruta absoluta de una entrada de `rutas` en config.yaml (p. ej. path("raw"))."""
+    """Ruta absoluta de una entrada de `rutas` en config.yaml (p. ej. path("raw")).
+
+    Si la entrada está en `almacen_local`, devuelve su ubicación real fuera del proyecto
+    (y falla si su unidad no está conectada).
+    """
+    for name, _, real in _local_storage():
+        if name == key:
+            return _check_available(key, real)
     return PROJECT_ROOT / load_config()["rutas"][key]
 
 
 def relative(p):
-    """Ruta relativa a la raíz del proyecto en formato POSIX (la que se guarda en las fases).
+    """Ruta lógica, relativa a la raíz del proyecto y en formato POSIX (la que se guarda en las fases).
 
-    Usa abspath y no resolve(): raw/ es un enlace (junction) a una carpeta fuera de OneDrive,
-    y resolve() lo seguiría y sacaría la ruta fuera del proyecto.
+    Una ruta dentro de una carpeta de `almacen_local` se expresa con su ruta lógica de `rutas`
+    (D:/tfm-datos/raw/21547/x.jpg -> data/malaga/raw/21547/x.jpg), así las fases no
+    dependen de dónde estén guardadas las imágenes. Usa abspath y no resolve(), que seguiría
+    enlaces y sacaría la ruta fuera del proyecto.
     """
-    return Path(os.path.abspath(p)).relative_to(PROJECT_ROOT).as_posix()
+    p = Path(os.path.abspath(p))
+    for _, logical, real in _local_storage():
+        try:
+            return (logical / p.relative_to(real)).as_posix()
+        except ValueError:
+            pass
+    return p.relative_to(PROJECT_ROOT).as_posix()
+
+
+def absolute(relative_path):
+    """Ruta real en disco de una ruta lógica guardada en las fases (inversa de relative())."""
+    rel = Path(relative_path)
+    for key, logical, real in _local_storage():
+        try:
+            inside = rel.relative_to(logical)
+        except ValueError:
+            continue
+        return _check_available(key, real) / inside
+    return PROJECT_ROOT / rel
