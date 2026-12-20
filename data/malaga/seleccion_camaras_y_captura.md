@@ -88,7 +88,7 @@ Situación a 26/10/2026. Este documento recoge la selección de cámaras, la pro
 |---|---|
 | Rejilla de 10 min (mejor imagen de cada franja y cámara) | Implementada (`src/retencion.py`) |
 | Script de depuración, en simulación por defecto | Implementado (`scripts/depurar_raw.py`) |
-| Ventanas de evaluación | Implementadas. La inicial (25/08–26/10/2026) se cerró el 09/11/2026; falta declarar la siguiente. |
+| Ventanas de evaluación | Implementadas. La inicial (25/08–26/10/2026) se cerró el 09/11/2026. La de invierno (21/12/2026–17/01/2027), declarada el 20/12/2026, incluye 3 festivos, 4 fines de semana y una semana laboral normal tras las fiestas. |
 | Modo evento por lluvia | Pendiente |
 | Salvaguarda de disco en el servicio | Pendiente |
 | Sacar `raw/` de OneDrive | Hecho. El 26/10/2026 se hizo con un *junction*. El 22/11/2026 se sustituyó por `almacen_local` en `config.yaml` (entonces `~/tfm-datos/raw`; desde el 26/11/2026, `D:/tfm-datos/raw` en el disco externo), porque OneDrive llegaba a `tfm-datos` a través del *junction* (causa probable de los archivos que faltaron en el `.venv` el 17/11/2026) |
