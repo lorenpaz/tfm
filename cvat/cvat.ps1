@@ -53,7 +53,8 @@ function Assert-DockerEngine {
 }
 
 $CvatVersion = "v2.78.0"
-$CvatDir = Join-Path $PSScriptRoot "cvat-server"
+# Fuera de OneDrive (como raw/, ver almacen_local en config.yaml)
+$CvatDir = Join-Path $env:USERPROFILE "tfm-datos\cvat-server"
 $EnvFile = Join-Path $PSScriptRoot ".env"
 $CvatUrl = "http://localhost:8080"
 

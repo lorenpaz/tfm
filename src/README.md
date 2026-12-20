@@ -31,8 +31,9 @@ tiempo, calidad, meteo, anotacion: independientes (tiempo, meteo y anotacion sol
 | Función | Descripción |
 |---|---|
 | `load_config()` | Lee `config.yaml` (una sola vez, con caché). |
-| `path(clave)` | Ruta absoluta de una entrada de `rutas` (p. ej. `path("raw")`). |
-| `relative(p)` | Ruta relativa a la raíz del proyecto, en formato POSIX. Es la que se guarda en las fases. No sigue enlaces: `raw/` es un *junction* fuera de OneDrive. |
+| `path(clave)` | Ruta absoluta de una entrada de `rutas` (p. ej. `path("raw")`). Si la clave está en `almacen_local`, devuelve su ubicación real fuera de OneDrive (`D:/tfm-datos/raw`, disco externo); si su unidad no está conectada, lanza `FileNotFoundError`. |
+| `relative(p)` | Ruta lógica, relativa a la raíz del proyecto y en formato POSIX. Es la que se guarda en las fases: una imagen de `D:/tfm-datos/raw/` se guarda como `data/malaga/raw/...`. |
+| `absolute(rel)` | Inversa de `relative()`: ruta real en disco de una ruta lógica guardada en las fases. |
 | `get_secret(nombre)` | Clave privada: primero la variable de entorno y, si no existe, el fichero `.env` de la raíz (excluido de git; plantilla en `.env.example`). Se usa para `AEMET_API_KEY`. |
 
 **Decisión:** un único `config.yaml` para rutas, cámaras, umbrales, modelos y zona horaria, en lugar de constantes repetidas en cada notebook. Las claves privadas nunca van en `config.yaml` ni en el código.

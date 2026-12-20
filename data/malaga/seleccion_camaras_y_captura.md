@@ -91,7 +91,7 @@ Situación a 26/10/2026. Este documento recoge la selección de cámaras, la pro
 | Ventanas de evaluación | Implementadas. La inicial (25/08–26/10/2026) se cerró el 09/11/2026; falta declarar la siguiente. |
 | Modo evento por lluvia | Pendiente |
 | Salvaguarda de disco en el servicio | Pendiente |
-| Sacar `raw/` de OneDrive | Hecho (26/10/2026): *junction* a `C:\Users\loren\tfm-datos\raw` |
+| Sacar `raw/` de OneDrive | Hecho. El 26/10/2026 se hizo con un *junction*. El 22/11/2026 se sustituyó por `almacen_local` en `config.yaml` (entonces `~/tfm-datos/raw`; desde el 26/11/2026, `D:/tfm-datos/raw` en el disco externo), porque OneDrive llegaba a `tfm-datos` a través del *junction* (causa probable de los archivos que faltaron en el `.venv` el 17/11/2026) |
 
 **Volumen:** la captura genera unos 2,6 GB al día (medido el 17/10/2026) y quedan 40 GB libres en disco, unos 15 días de margen. Con la rejilla, fuera de las ventanas se conservarían unos 0,3 GB al día. La primera simulación (26/10/2026) liberaría 4,14 GB, el 44 % de `raw/`, al cerrar la ventana inicial. Se aplicó el 09/11/2026: se borraron 67.721 imágenes (4,14 GB).
 

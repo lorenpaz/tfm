@@ -23,6 +23,16 @@ rutas:
   resultados: data/malaga/resultados
   runs: runs
 
+# Carpetas que se guardan fuera de OneDrive (con junctions, OneDrive seguía llegando a su
+# contenido). Para cada clave de `rutas`, su ubicación real en disco (admite ~).
+# Las fases siguen guardando la ruta lógica de `rutas` (data/malaga/raw/...); config.path() y
+# config.absolute() la traducen a esta ubicación.
+# raw/ está en el disco externo USB (D:, "LORENZO") desde el 26/11/2026, por falta de espacio en C:.
+# Si el disco no está conectado, config.path("raw") falla con un aviso en lugar de usar una
+# carpeta vacía. Para cambiar de ubicación basta con mover la carpeta y editar esta línea.
+almacen_local:
+  raw: D:/tfm-datos/raw
+
 captura:
   # camaras seleccionadas para el muestreo continuo
   camaras: [21560, 75098, 21564, 78681, 21603, 21545, 21556, 75095, 21563, 21547, 21541, 21616,

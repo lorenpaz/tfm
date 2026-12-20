@@ -36,7 +36,7 @@ from urllib3.util.retry import Retry
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from catalogo import load_catalog
-from config import load_config, path
+from config import load_config, path, relative
 from tiempo import FILENAME_FORMAT, LOCAL_TZ
 
 # =====================================================
@@ -230,7 +230,8 @@ def capture_camera(camera_row, previous_last_modified):
         image_file = camera_dir / f"{now_utc.strftime(FILENAME_FORMAT)}.jpg"
         image_file.write_bytes(content)
 
-        result["image_file"] = image_file.relative_to(BASE_DIR).as_posix()
+        # raw/ está fuera del proyecto (almacen_local): se guarda su ruta lógica bajo data/malaga
+        result["image_file"] = Path(relative(image_file)).relative_to(relative(BASE_DIR)).as_posix()
         result["status"] = "OK"
 
     except Exception as exc:
