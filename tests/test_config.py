@@ -76,3 +76,13 @@ def test_missing_drive_raises_clear_error(tmp_path, monkeypatch):
         config.absolute("data/raw/21547/x.jpg")
     assert config.relative(Path(missing) / "21547" / "x.jpg") == "data/raw/21547/x.jpg"
     assert config.path("fases") == tmp_path / "data" / "fases"
+    assert not config.is_available("raw")
+
+
+def test_is_available_requires_existing_folder(tmp_path, monkeypatch):
+    # La unidad existe pero sin tfm-datos/raw (otro disco con la misma letra): no se crea nada
+    config, _, outside = _external_raw(tmp_path, monkeypatch)
+    assert not config.is_available("raw")
+    assert not outside.exists()
+    outside.mkdir(parents=True)
+    assert config.is_available("raw")
